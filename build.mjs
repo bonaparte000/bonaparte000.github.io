@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import MarkdownIt from 'markdown-it';
 import texmath from 'markdown-it-texmath';
 import katex from 'katex';
@@ -13,9 +13,10 @@ const md = new MarkdownIt({
 const escape = md.utils.escapeHtml;
 const posts = [];
 for (const name of await readdir('posts')) {
-  if (!/^[a-z0-9-]+\.md$/.test(name)) continue;
+  if (!name.endsWith('.md') || name.startsWith('.')) continue;
   const { data, content } = matter(await readFile('posts/' + name, 'utf8'));
-  const { title, date, category, tags, summary } = data;
+  const { title, category, tags = [], summary } = data;
+  const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : data.date;
   if (![title, date, category, summary].every(value => typeof value === 'string' && value)
       || !/^\d{4}-\d{2}-\d{2}$/.test(date)
       || !Array.isArray(tags) || !tags.every(tag => typeof tag === 'string')) {
@@ -33,7 +34,7 @@ function page(title, content, base = './') {
 <link rel="stylesheet" href="${base}assets/highlight.css"><link rel="stylesheet" href="${base}assets/style.css">
 <script defer src="${base}assets/site.js"></script></head>
 <body><header class="bar"><nav class="wrap"><a class="brand" href="${base}index.html">JAEU CHO <span> / NOTES</span></a>
-<a href="https://bonaparte000.github.io/jaeu-portfolio/">Portfolio</a><button id="theme" type="button" aria-label="화면 테마 전환">◐</button></nav></header>
+<a href="https://bonaparte000.github.io/jaeu-portfolio/">Portfolio</a><a href="${base}admin/">글 관리</a><button id="theme" type="button" aria-label="화면 테마 전환">◐</button></nav></header>
 <main class="wrap">${content}</main><footer class="wrap">Jaeu Cho · AI Engineering Notes</footer></body></html>`;
 }
 
@@ -43,11 +44,22 @@ function renderTags(tags) {
 function postCard(post) {
   return `<li class="entry" data-category="${escape(post.category)}" data-search="${escape([post.title, post.category, post.summary, ...post.tags, post.content].join(' '))}">
 <p class="meta">${escape(post.category)} · <time datetime="${post.date}">${post.date}</time></p>
-<h2><a href="posts/${post.slug}.html">${escape(post.title)}</a></h2>
+<h2><a href="posts/${encodeURIComponent(post.slug)}.html">${escape(post.title)}</a></h2>
 <p>${escape(post.summary)}</p>${renderTags(post.tags)}</li>`;
 }
 
 await mkdir('dist/posts', { recursive: true });
+await mkdir('dist/admin', { recursive: true });
+const config = await readFile('cms-config.yml', 'utf8');
+const cmsConnected = /^  turbo_site_id: [a-f0-9-]{36}$/im.test(config);
+await writeFile('dist/admin/config.yml', config);
+await writeFile('dist/admin/index.html', cmsConnected
+  ? `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>글 관리 · AI Engineering Notes</title></head><body><script src="https://cdn.jsdelivr.net/npm/decap-cms@3.17.0/dist/decap-cms.js"></script></body></html>`
+  : page('글 관리 · AI Engineering Notes', '<h1>글 관리</h1><p>GitHub 로그인 연결을 마치면 여기에서 글을 작성하고 사진을 올릴 수 있습니다.</p>', '../'));
+const media = await stat('media', { throwIfNoEntry: false });
+if (media?.isDirectory()) {
+  await cp('media', 'dist/media', { recursive: true });
+}
 await mkdir('dist/assets', { recursive: true });
 await cp('style.css', 'dist/assets/style.css');
 await cp('site.js', 'dist/assets/site.js');

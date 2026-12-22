@@ -1,0 +1,30 @@
+backend:
+  name: turbo-github
+  branch: main
+  # Set turbo_site_id after connecting the blog repository in Decap Turbo.
+site_url: https://bonaparte000.github.io
+locale: ko
+media_folder: media
+public_folder: /media
+slug:
+  encoding: unicode
+collections:
+  - name: posts
+    label: 글
+    label_singular: 글
+    folder: posts
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - {label: 제목, name: title, widget: string}
+      - label: 날짜
+        name: date
+        widget: datetime
+        default: "{{now}}"
+        date_format: YYYY-MM-DD
+        time_format: false
+        picker_utc: false
+      - {label: 카테고리, name: category, widget: string}
+      - {label: 태그, name: tags, widget: list, required: false, default: []}
+      - {label: 요약, name: summary, widget: text}
+      - {label: 본문, name: body, widget: markdown}
