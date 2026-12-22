@@ -27,6 +27,9 @@ for (const name of await readdir('posts')) {
 posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 const categories = [...new Set(posts.map(post => post.category))].sort();
 
+const repository = 'https://github.com/bonaparte000/bonaparte000.github.io';
+const newPost = repository + '/new/main';
+
 function page(title, content, base = './') {
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,7 +37,7 @@ function page(title, content, base = './') {
 <link rel="stylesheet" href="${base}assets/highlight.css"><link rel="stylesheet" href="${base}assets/style.css">
 <script defer src="${base}assets/site.js"></script></head>
 <body><header class="bar"><nav class="wrap"><a class="brand" href="${base}index.html">JAEU CHO <span> / NOTES</span></a>
-<a href="https://bonaparte000.github.io/jaeu-portfolio/">Portfolio</a><a href="${base}admin/">글 관리</a><button id="theme" type="button" aria-label="화면 테마 전환">◐</button></nav></header>
+<a href="https://bonaparte000.github.io/jaeu-portfolio/">Portfolio</a><a class="write-link" href="${newPost}">글쓰기</a><button id="theme" type="button" aria-label="화면 테마 전환">◐</button></nav></header>
 <main class="wrap">${content}</main><footer class="wrap">Jaeu Cho · AI Engineering Notes</footer></body></html>`;
 }
 
@@ -50,12 +53,15 @@ function postCard(post) {
 
 await mkdir('dist/posts', { recursive: true });
 await mkdir('dist/admin', { recursive: true });
-const config = await readFile('cms-config.yml', 'utf8');
-const cmsConnected = /^  turbo_site_id: [a-f0-9-]{36}$/im.test(config);
-await writeFile('dist/admin/config.yml', config);
-await writeFile('dist/admin/index.html', cmsConnected
-  ? `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>글 관리 · AI Engineering Notes</title></head><body><script src="https://cdn.jsdelivr.net/npm/decap-cms@3.17.0/dist/decap-cms.js"></script></body></html>`
-  : page('글 관리 · AI Engineering Notes', '<h1>글 관리</h1><p>GitHub 로그인 연결을 마치면 여기에서 글을 작성하고 사진을 올릴 수 있습니다.</p>', '../'));
+await writeFile('dist/admin/index.html', page('글쓰기 · AI Engineering Notes', `
+<article>
+<h1>글쓰기</h1>
+<ol>
+  <li><a href="${newPost}">GitHub 편집기</a>에서 <code>posts/my-note.md</code>처럼 파일 이름을 입력하고 <a href="${repository}/blob/main/template.md">글 양식</a>을 채웁니다.</li>
+  <li>사진이 있으면 <a href="${repository}/tree/main/media">사진 폴더</a>에서 <strong>Add file → Upload files</strong>를 누릅니다. 본문에는 <code>![실습 화면](/media/screenshot.png)</code>처럼 넣습니다.</li>
+  <li><strong>Commit changes</strong>로 저장하면 GitHub Actions가 글을 자동으로 발행합니다.</li>
+</ol>
+</article>`, '../'));
 const media = await stat('media', { throwIfNoEntry: false });
 if (media?.isDirectory()) {
   await cp('media', 'dist/media', { recursive: true });

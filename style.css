@@ -30,6 +30,15 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.65 syst
 .bar { border-bottom: 1px solid var(--line); }
 nav { display: flex; align-items: center; gap: 1rem; padding-block: .8rem; font-size: .88rem; }
 nav a { text-decoration: none; }
+.write-link {
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  padding: .45rem .7rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.write-link:hover { border-color: var(--accent); }
 .brand { font: 700 .8rem/1.4 ui-monospace, monospace; margin-right: auto; letter-spacing: .08em; }
 .brand span, .meta { color: var(--accent); }
 a { color: inherit; text-underline-offset: .2em; }
