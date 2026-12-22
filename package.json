@@ -1,0 +1,21 @@
+{
+  "name": "jaeu-ai-engineering-notes",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "private": true,
+  "dependencies": {
+    "gray-matter": "4.0.3",
+    "highlight.js": "11.13.0",
+    "katex": "0.19.1",
+    "markdown-it": "15.2.0",
+    "markdown-it-texmath": "1.0.0"
+  }
+}
